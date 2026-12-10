@@ -737,6 +737,10 @@ __MODULES["theme/Theme"] = function()
         self.Scheme = Fresh
         Theme.Refresh()
     end
+    Library.ApplyThemePreset = Library.SetTheme
+    function Theme.ApplyPreset(Preset: string | { [string]: any })
+        Library:SetTheme(Preset)
+    end
     function Library:SetFont(FontFace: Font | Enum.Font | string)
         if typeof(FontFace) == "EnumItem" then FontFace = Font.fromEnum(FontFace :: Enum.Font)
         elseif typeof(FontFace) == "string" then FontFace = Font.new(FontFace :: string, Enum.FontWeight.Medium) end
@@ -2344,7 +2348,7 @@ __MODULES["overlay/Notify"] = function()
                 TitleColor = First.TitleColor,
                 Description = if First.Description ~= nil then tostring(First.Description) else nil,
                 DescriptionColor = First.DescriptionColor,
-                Time = First.Time or 5,
+                Time = First.Time or First.Duration or 5,
                 SoundId = First.SoundId,
                 Volume = tonumber(First.Volume) or 1,
                 Steps = First.Steps,
@@ -10678,6 +10682,7 @@ __MODULES["window/Tab"] = function()
             PaintNav()
             Window:_OnTabActivated(Tab)
         end
+        Tab.Select = Tab.Show
 
         function Tab:Hide()
             Page.Visible = false
@@ -11872,6 +11877,14 @@ __MODULES["features/KeybindList"] = function()
             Menu:SetCollapsed(not Menu.Collapsed)
         end
 
+        function Menu:SetVisible(Visible: boolean)
+            Library.ShowKeybindFrame = Visible == true
+            Root.Visible = Visible == true
+            if Visible then
+                Menu:Refresh()
+            end
+        end
+
         function Menu:Refresh()
             for _, C in IconCol:GetChildren() do if C:IsA("GuiObject") then C:Destroy() end end
             for _, C in BindCol:GetChildren() do if C:IsA("GuiObject") then C:Destroy() end end
@@ -12251,8 +12264,8 @@ __MODULES["features/CommandPalette"] = function()
                             Subtitle = "Switch section",
                             Badge = "TAB",
                             Run = function()
-                                if Tab.Select then
-                                    Tab:Select()
+                                if Tab.Show then
+                                    Tab:Show()
                                 end
                             end,
                         })
@@ -12266,11 +12279,11 @@ __MODULES["features/CommandPalette"] = function()
                                     Subtitle = "Jump to sub-tab",
                                     Badge = "VIEW",
                                     Run = function()
-                                        if Tab.Select then
-                                            Tab:Select()
+                                        if Tab.Show then
+                                            Tab:Show()
                                         end
-                                        if Sub.Select then
-                                            Sub:Select()
+                                        if Sub.Show then
+                                            Sub:Show()
                                         end
                                     end,
                                 })
@@ -12328,7 +12341,7 @@ __MODULES["features/CommandPalette"] = function()
                         Subtitle = "Apply Zen color preset",
                         Badge = "THEME",
                         Run = function()
-                            Theme.ApplyPreset(PresetName)
+                            Library:SetTheme(PresetName)
                         end,
                     })
                 end
